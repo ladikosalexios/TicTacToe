@@ -1,123 +1,111 @@
 import { describe, expect, it } from "vitest";
 import { TicTacToe } from "../src";
-import type { Board } from "../src";
+import type { Board, Player } from "../src";
+
+const PLAYERS: readonly Player[] = ["X", "O"];
+
+function createEmptyBoard(): Board {
+  return [
+    [null, null, null, null],
+    [null, null, null, null],
+    [null, null, null, null],
+    [null, null, null, null],
+  ];
+}
 
 describe("TicTacToe", () => {
   describe("winning conditions", () => {
-    it("detects a row win for X", () => {
-      const board: Board = [
-        ["X", "X", "X", "X"],
-        [null, null, null, null],
-        [null, null, null, null],
-        [null, null, null, null],
+    describe.each(PLAYERS)("for player %s", (player) => {
+      it.each([0, 1, 2, 3])("detects a row win on row %i", (row) => {
+        const board = createEmptyBoard();
+        board[row] = [player, player, player, player];
+        const game = new TicTacToe(board);
+
+        expect(game.checkWinner()).toBe(player);
+        expect(game.anyMovesLeft()).toBe(true);
+        expect(game.isGameOver()).toBe(true);
+      });
+
+      it.each([0, 1, 2, 3])("detects a column win on column %i", (col) => {
+        const board = createEmptyBoard();
+        for (let r = 0; r < 4; r++) {
+          board[r][col] = player;
+        }
+        const game = new TicTacToe(board);
+
+        expect(game.checkWinner()).toBe(player);
+        expect(game.anyMovesLeft()).toBe(true);
+        expect(game.isGameOver()).toBe(true);
+      });
+
+      it("detects a main diagonal win from top-left to bottom-right", () => {
+        const board = createEmptyBoard();
+        for (let i = 0; i < 4; i++) {
+          board[i][i] = player;
+        }
+        const game = new TicTacToe(board);
+
+        expect(game.checkWinner()).toBe(player);
+        expect(game.anyMovesLeft()).toBe(true);
+        expect(game.isGameOver()).toBe(true);
+      });
+
+      it("detects a main diagonal win from top-right to bottom-left", () => {
+        const board = createEmptyBoard();
+        for (let i = 0; i < 4; i++) {
+          board[i][3 - i] = player;
+        }
+        const game = new TicTacToe(board);
+
+        expect(game.checkWinner()).toBe(player);
+        expect(game.anyMovesLeft()).toBe(true);
+        expect(game.isGameOver()).toBe(true);
+      });
+
+      it("detects a four corners win where nothing else lines up", () => {
+        const board = createEmptyBoard();
+        board[0][0] = player;
+        board[0][3] = player;
+        board[3][0] = player;
+        board[3][3] = player;
+        const game = new TicTacToe(board);
+
+        expect(game.checkWinner()).toBe(player);
+        expect(game.anyMovesLeft()).toBe(true);
+        expect(game.isGameOver()).toBe(true);
+      });
+
+      const boxAnchors: readonly [number, number][] = [
+        [0, 0],
+        [0, 1],
+        [0, 2],
+        [1, 0],
+        [1, 1],
+        [1, 2],
+        [2, 0],
+        [2, 1],
+        [2, 2],
       ];
-      const game = new TicTacToe(board);
 
-      expect(game.checkWinner()).toBe("X");
-      expect(game.anyMovesLeft()).toBe(true);
-      expect(game.isGameOver()).toBe(true);
-    });
+      it.each(boxAnchors)(
+        "detects a 2x2 box win anchored at (%i, %i)",
+        (r, c) => {
+          const board = createEmptyBoard();
+          board[r][c] = player;
+          board[r][c + 1] = player;
+          board[r + 1][c] = player;
+          board[r + 1][c + 1] = player;
+          const game = new TicTacToe(board);
 
-    it("detects a row win for O", () => {
-      const board: Board = [
-        [null, null, null, null],
-        [null, null, null, null],
-        ["O", "O", "O", "O"],
-        [null, null, null, null],
-      ];
-      const game = new TicTacToe(board);
-
-      expect(game.checkWinner()).toBe("O");
-      expect(game.anyMovesLeft()).toBe(true);
-      expect(game.isGameOver()).toBe(true);
-    });
-
-    it("detects a column win", () => {
-      const board: Board = [
-        [null, "X", null, null],
-        [null, "X", null, null],
-        [null, "X", null, null],
-        [null, "X", null, null],
-      ];
-      const game = new TicTacToe(board);
-
-      expect(game.checkWinner()).toBe("X");
-      expect(game.anyMovesLeft()).toBe(true);
-      expect(game.isGameOver()).toBe(true);
-    });
-
-    it("detects a main diagonal win from top-left to bottom-right", () => {
-      const board: Board = [
-        ["X", null, null, null],
-        [null, "X", null, null],
-        [null, null, "X", null],
-        [null, null, null, "X"],
-      ];
-      const game = new TicTacToe(board);
-
-      expect(game.checkWinner()).toBe("X");
-      expect(game.anyMovesLeft()).toBe(true);
-      expect(game.isGameOver()).toBe(true);
-    });
-
-    it("detects a main diagonal win from top-right to bottom-left", () => {
-      const board: Board = [
-        [null, null, null, "O"],
-        [null, null, "O", null],
-        [null, "O", null, null],
-        ["O", null, null, null],
-      ];
-      const game = new TicTacToe(board);
-
-      expect(game.checkWinner()).toBe("O");
-      expect(game.anyMovesLeft()).toBe(true);
-      expect(game.isGameOver()).toBe(true);
-    });
-
-    it("detects a four corners win where nothing else lines up", () => {
-      const board: Board = [
-        ["X", null, null, "X"],
-        [null, null, null, null],
-        [null, null, null, null],
-        ["X", null, null, "X"],
-      ];
-      const game = new TicTacToe(board);
-
-      expect(game.checkWinner()).toBe("X");
-      expect(game.anyMovesLeft()).toBe(true);
-      expect(game.isGameOver()).toBe(true);
-    });
-
-    it("detects a 2x2 box win in a corner of the board", () => {
-      const board: Board = [
-        ["O", "O", null, null],
-        ["O", "O", null, null],
-        [null, null, null, null],
-        [null, null, null, null],
-      ];
-      const game = new TicTacToe(board);
-
-      expect(game.checkWinner()).toBe("O");
-      expect(game.anyMovesLeft()).toBe(true);
-      expect(game.isGameOver()).toBe(true);
-    });
-
-    it("detects a 2x2 box win in the middle of the board", () => {
-      const board: Board = [
-        [null, null, null, null],
-        [null, "X", "X", null],
-        [null, "X", "X", null],
-        [null, null, null, null],
-      ];
-      const game = new TicTacToe(board);
-
-      expect(game.checkWinner()).toBe("X");
-      expect(game.anyMovesLeft()).toBe(true);
-      expect(game.isGameOver()).toBe(true);
+          expect(game.checkWinner()).toBe(player);
+          expect(game.anyMovesLeft()).toBe(true);
+          expect(game.isGameOver()).toBe(true);
+        },
+      );
     });
   });
 
-  describe("near-misses", () => {
+  describe("near-misses and non-winning patterns", () => {
     it("does not count a row with three of one mark and one null cell as a win", () => {
       const board: Board = [
         ["X", "X", "X", null],
@@ -145,16 +133,67 @@ describe("TicTacToe", () => {
       expect(game.anyMovesLeft()).toBe(true);
       expect(game.isGameOver()).toBe(false);
     });
+
+    it("does not count a short off-main diagonal as a win", () => {
+      const board: Board = [
+        [null, "X", null, null],
+        [null, null, "X", null],
+        [null, null, null, "X"],
+        [null, null, null, null],
+      ];
+      const game = new TicTacToe(board);
+
+      expect(game.checkWinner()).toBeNull();
+      expect(game.anyMovesLeft()).toBe(true);
+      expect(game.isGameOver()).toBe(false);
+    });
+
+    it("does not count three corners as a win", () => {
+      const board: Board = [
+        ["O", null, null, "O"],
+        [null, null, null, null],
+        [null, null, null, null],
+        ["O", null, null, null],
+      ];
+      const game = new TicTacToe(board);
+
+      expect(game.checkWinner()).toBeNull();
+      expect(game.anyMovesLeft()).toBe(true);
+      expect(game.isGameOver()).toBe(false);
+    });
+
+    it("does not count a horizontally wrapped 2x2 box as a win", () => {
+      const board: Board = [
+        ["X", null, null, "X"],
+        ["X", null, null, "X"],
+        [null, null, null, null],
+        [null, null, null, null],
+      ];
+      const game = new TicTacToe(board);
+
+      expect(game.checkWinner()).toBeNull();
+      expect(game.anyMovesLeft()).toBe(true);
+      expect(game.isGameOver()).toBe(false);
+    });
+
+    it("does not count a vertically wrapped 2x2 box as a win", () => {
+      const board: Board = [
+        ["O", "O", null, null],
+        [null, null, null, null],
+        [null, null, null, null],
+        ["O", "O", null, null],
+      ];
+      const game = new TicTacToe(board);
+
+      expect(game.checkWinner()).toBeNull();
+      expect(game.anyMovesLeft()).toBe(true);
+      expect(game.isGameOver()).toBe(false);
+    });
   });
 
   describe("game state", () => {
     it("handles an empty board (no winner, moves left, game not over)", () => {
-      const board: Board = [
-        [null, null, null, null],
-        [null, null, null, null],
-        [null, null, null, null],
-        [null, null, null, null],
-      ];
+      const board = createEmptyBoard();
       const game = new TicTacToe(board);
 
       expect(game.checkWinner()).toBeNull();
