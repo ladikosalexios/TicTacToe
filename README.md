@@ -43,4 +43,4 @@ game.isGameOver();   // boolean (true if a player won or no moves remain)
 I used AI tools during development and code review, I reviewed every diff produced during development very carefully and prompted it when necessary to refine implementation and add tests.
 
 - `transcripts/neon-session.md` — Implementation, test generation, and review-response.
-- `transcripts/claude-review.md` — Claude review
+- `transcripts/review-claude.md` — Claude review
